@@ -53,31 +53,52 @@ src/
 
 ## Frontmatter 规范
 
+推荐写法（常见博客习惯）：
+
 ```markdown
 ---
-title: "文章标题"
-description: "一句话摘要"
-published: 2026-12-06
-updated: 2026-12-07      # 可选
-category: "技术"          # 公开文章必填
-tags:                    # 可选，可空
-  - Python
-  - 编程
-draft: false             # 必填
+title: "第一次尝试md写作"
+date: 2026-12-05
+categories: [生活]
+tags: [生活, 技术, 随笔]
+draft: false
 ---
 ```
 
-| 字段 | 必填 | 说明 |
-|---|---|---|
-| title | 是 | 不能是空字符串 |
-| description | 是 | 不能是空字符串 |
-| published | 是 | `YYYY-MM-DD`，决定排序 |
-| updated | 否 | `YYYY-MM-DD`，只用于展示，不影响排序 |
-| category | 公开文章必填 | 一篇文章只有一个分类 |
-| tags | 否 | 字符串数组，同一篇内不能重复 |
-| draft | 是 | `true` 时完全不出现在站点上 |
+完整写法（和上面完全等价，字段更多一点）：
 
-字段不合法时构建会直接失败并指出是哪篇文章的哪个字段。
+```markdown
+---
+title: "第一次尝试md写作"
+description: "一句话摘要"
+date: 2026-12-05
+updated: 2026-12-06
+categories: [生活]
+tags: [生活, 技术, 随笔]
+draft: false
+---
+```
+
+也兼容第二轮的旧字段名：`published` 等价于 `date`，单数 `category: "生活"` 等价于 `categories: [生活]`。两种写法可以混用，构建时会先归一化再校验。
+
+| 字段 | 等价写法 | 必填 | 说明 |
+|---|---|---|---|
+| title | — | 是 | 不能是空字符串 |
+| date | published | 是 | `YYYY-MM-DD`，决定排序 |
+| updated | — | 否 | `YYYY-MM-DD`，只用于展示，不影响排序 |
+| categories | category | 公开文章必填 | 只能写一个分类 |
+| tags | — | 否 | 字符串数组，可以留空 |
+| description | — | 否 | 不写时用站点默认描述 |
+| draft | — | 否 | 默认 `false`；`true` 时完全不出现在站点上 |
+
+写标签时的几个细节：
+
+- `tags: [生活, 技术]` 用英文逗号。
+- `tags: [生活，技术]` 用中文逗号也能识别，会自动拆开。
+- `tags: 生活, 技术` 写成一行也行。
+- 同一篇里不允许出现重复标签。
+
+字段不合法时构建会直接失败，并指出是哪篇文章的哪个字段。
 
 ## URL 规则
 

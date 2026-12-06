@@ -1,42 +1,114 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-// 每篇文章一个目录：src/content/articles/<slug>/index.md
-// 目录名即 slug，也是文章 URL /posts/<slug>/ 的最后一段。
-// 日期必须写成 YYYY-MM-DD，或由 YAML 解析成合法 Date。
-// 注意：JS 的日期解析很宽松，2026-13-45 会被"滚动"成 2027 年，
-// 所以这里先按字符串格式严格卡一遍，再校验解析结果是否合法。
+/**
+ * Frontmatter 规范
+ *
+ * 主推写法（常见博客习惯）：
+ *   title / date / categories / tags / draft
+ * 兼容写法（第二轮初版）：
+ *   title / published / category / tags / draft
+ *
+ * 两者可以混用，构建时会先归一化成同一套字段再校验。
+ */
+
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
+// 日期必须写成 YYYY-MM-DD。注意 JS 的日期解析很宽松，
+// 2026-13-45 会被"滚动"成 2027 年，所以先按字符串格式严格卡一遍。
 const dateValue = z.preprocess(
   (raw) => (typeof raw === 'string' && !ISO_DATE_PATTERN.test(raw) ? new Date(Number.NaN) : raw),
   z.coerce
     .date()
-    .refine((value) => !Number.isNaN(value.valueOf()), '日期不合法，请使用 YYYY-MM-DD 格式'),
+    .refine((value) => !Number.isNaN(value.valueOf()), '日期缺失或不合法，请使用 YYYY-MM-DD 格式'),
 );
 
-const articles = defineCollection({
-  loader: glob({ pattern: '**/index.md', base: './src/content/articles' }),
-  schema: z
-    .object({
-      title: z.string().trim().min(1, 'title 必须是非空字符串'),
-      description: z.string().trim().min(1, 'description 必须是非空字符串'),
-      published: dateValue,
-      updated: dateValue.optional(),
-      category: z.string().trim().min(1, 'category 必须是非空字符串').optional(),
-      tags: z.array(z.string().trim().min(1, '标签不能是空字符串')).default([]),
-      draft: z.boolean(),
-    })
-    // 公开文章必须有分类；草稿可以暂时不写分类。
-    .refine((data) => data.draft || Boolean(data.category && data.category.length > 0), {
-      message: '公开文章（draft: false）必须填写 category',
-      path: ['category'],
-    })
-    // 同一篇文章内不允许出现重复标签。
-    .refine((data) => new Set(data.tags).size === data.tags.length, {
-      message: '同一篇文章的 tags 不允许重复',
-      path: ['tags'],
-    }),
-});
+/**
+ * 标签/分类支持三种写法：
+ *   tags: [生活, 技术]
+ *   tags: [生活，技术]   ← 全角逗号也拆开
+ *   tags: 生活, 技术
+ */
+function toStringList(value: unknown): unknown {
+  if (value === undefined || value === null) return [];
 
-export const collections = { articles };
+  if (typeof value === 'string') {
+    return value
+      .split(/[,，、]/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+  }
+
+  if (Array.isArray(value)) {
+    return value.flatMap((item) =>
+      typeof item === 'string'
+        ? item
+            .split(/[,，、]/)
+            .map((part) => part.trim())
+            .filter(Boolean)
+        : [item],
+    );
+  }
+
+  return value;
+}
+
+export const collections = {
+  articles: defineCollection({
+    loader: glob({ pattern: '**/index.md', base: './src/content/articles' }),
+    schema: z.preprocess(
+      (raw) => {
+        if (typeof raw !== 'object' || raw === null) return raw;
+
+        const data = { ...(raw as Record<string, unknown>) };
+        const categories = toStringList(data.categories ?? data.category);
+        const firstCategory =
+          data.category ?? (Array.isArray(categories) ? (categories[0] as string | undefined) : undefined);
+
+        return {
+          ...data,
+          published: data.published ?? data.date,
+          categories: Array.isArray(categories) ? categories : data.categories,
+          category: firstCategory,
+          tags: toStringList(data.tags),
+        };
+      },
+      z
+        .object({
+          title: z.string().trim().min(1, 'title 必须是非空字符串'),
+          description: z.string().trim().default(''),
+          published: dateValue,
+          updated: dateValue.optional(),
+          category: z.string().trim().min(1, 'category 必须是非空字符串').optional(),
+          categories: z.array(z.string()).optional(),
+          tags: z.array(z.string().trim().min(1, '标签不能是空字符串')).default([]),
+          draft: z.boolean().default(false),
+        })
+        .superRefine((data, ctx) => {
+          if (!data.draft && !data.category) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['category'],
+              message: '公开文章必须填写 categories（或 category）',
+            });
+          }
+
+          if ((data.categories?.length ?? 0) > 1) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['categories'],
+              message: '一篇文章只能属于一个分类，categories 里请只写一个',
+            });
+          }
+
+          if (new Set(data.tags).size !== data.tags.length) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['tags'],
+              message: '同一篇文章的 tags 不允许重复',
+            });
+          }
+        }),
+    ),
+  }),
+};

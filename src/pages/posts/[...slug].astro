@@ -23,7 +23,7 @@ const { Content } = await render(post);
 
 <ArticleLayout
   title={post.data.title}
-  description={post.data.description}
+  description={post.data.description || undefined}
   published={post.data.published}
   updated={post.data.updated}
   category={post.data.category}

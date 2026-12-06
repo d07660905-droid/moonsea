@@ -4,7 +4,7 @@ import { categoryUrl, formatChineseDate, isoDate, tagUrl } from '../lib/posts';
 
 interface Props {
   title: string;
-  description: string;
+  description?: string;
   published: Date;
   updated?: Date;
   category?: string;
