@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const articles = (await getCollection('articles', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.published.valueOf() - a.data.published.valueOf(),
+);
+---
+
+<BaseLayout title="日落海">
+  <section class="home">
+    <h1 class="home-title">日落海</h1>
+    <p class="home-intro">
+      这里放一些慢慢写下来的东西。文章都是普通的 Markdown 文件，提交之后由 Astro 构建成静态页面，不需要数据库，也不需要加载任何接口。
+    </p>
+
+    <ul class="post-list">
+      {
+        articles.map((article) => (
+          <li class="post-item">
+            <a class="post-link" href={`/articles/${article.id}/`}>{article.data.title}</a>
+            <time class="post-date" datetime={article.data.published.toISOString().slice(0, 10)}>
+              {article.data.published.toISOString().slice(0, 10)}
+            </time>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

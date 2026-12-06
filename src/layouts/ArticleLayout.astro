@@ -1,0 +1,29 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  published: Date;
+}
+
+const { title, description, published } = Astro.props;
+
+const isoDate = published.toISOString().slice(0, 10);
+const [year, month, day] = isoDate.split('-');
+const publishedText = `${year} 年 ${Number(month)} 月 ${Number(day)} 日`;
+---
+
+<BaseLayout title={`${title} · 日落海`} description={description}>
+  <article class="article">
+    <header class="article-header">
+      <h1>{title}</h1>
+      <p class="article-meta">
+        <time datetime={isoDate}>{publishedText}</time>
+      </p>
+    </header>
+    <div class="article-body">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>
