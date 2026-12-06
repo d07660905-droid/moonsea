@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  collectCategories,
+  formatMonthDay,
+  getPublishedPosts,
+  isoDate,
+  postUrl,
+  postsInCategory,
+  type Post,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const categories = collectCategories(posts);
+
+  return categories.map(({ name }) => ({
+    params: { category: name },
+    props: { category: name, posts: postsInCategory(posts, name) },
+  }));
+}
+
+interface Props {
+  category: string;
+  posts: Post[];
+}
+
+const { category, posts } = Astro.props;
+---
+
+<BaseLayout title={`分类：${category} · 日落海`} description={`日落海「${category}」分类下的公开文章。`}>
+  <section class="listing">
+    <h1 class="page-title">{category}</h1>
+    <p class="page-intro">{posts.length} 篇公开文章 · <a href="/categories/">全部分类</a></p>
+
+    <ul class="post-list">
+      {
+        posts.map((post) => (
+          <li class="post-item">
+            <time class="post-date" datetime={isoDate(post.data.published)}>
+              {formatMonthDay(post.data.published)}
+            </time>
+            <div class="post-main">
+              <a class="post-link" href={postUrl(post.id)}>
+                {post.data.title}
+              </a>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

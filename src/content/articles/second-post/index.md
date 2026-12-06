@@ -1,7 +1,11 @@
 ---
 title: "第二篇文章：从提交到上线"
 description: "写一篇新的 Markdown 文件，提交到 main 分支，剩下的交给 Cloudflare。"
-published: 2026-12-06
+published: 2026-12-05
+category: "技术"
+tags:
+  - Astro
+  - Cloudflare
 draft: false
 ---
 

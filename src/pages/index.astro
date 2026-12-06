@@ -1,10 +1,9 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { categoryUrl, formatMonthDay, getPublishedPosts, isoDate, postUrl, tagUrl } from '../lib/posts';
 
-const articles = (await getCollection('articles', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.published.valueOf() - a.data.published.valueOf(),
-);
+const posts = await getPublishedPosts();
+const recent = posts.slice(0, 5);
 ---
 
 <BaseLayout title="日落海">
@@ -14,17 +13,36 @@ const articles = (await getCollection('articles', ({ data }) => !data.draft)).so
       这里放一些慢慢写下来的东西。文章都是普通的 Markdown 文件，提交之后由 Astro 构建成静态页面，不需要数据库，也不需要加载任何接口。
     </p>
 
+    <h2 class="year-title">最近文章</h2>
     <ul class="post-list">
       {
-        articles.map((article) => (
+        recent.map((post) => (
           <li class="post-item">
-            <a class="post-link" href={`/articles/${article.id}/`}>{article.data.title}</a>
-            <time class="post-date" datetime={article.data.published.toISOString().slice(0, 10)}>
-              {article.data.published.toISOString().slice(0, 10)}
+            <time class="post-date" datetime={isoDate(post.data.published)}>
+              {formatMonthDay(post.data.published)}
             </time>
+            <div class="post-main">
+              <a class="post-link" href={postUrl(post.id)}>{post.data.title}</a>
+              <div class="post-meta">
+                {post.data.category && <a href={categoryUrl(post.data.category)}>{post.data.category}</a>}
+                {post.data.tags.length > 0 && (
+                  <ul class="tag-list">
+                    {post.data.tags.map((tag) => (
+                      <li>
+                        <a href={tagUrl(tag)}>{tag}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
           </li>
         ))
       }
     </ul>
+
+    <p class="home-links">
+      <a href="/posts/">全部文章（{posts.length}）</a> · <a href="/categories/">分类</a> · <a href="/tags/">标签</a>
+    </p>
   </section>
 </BaseLayout>

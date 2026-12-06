@@ -49,6 +49,11 @@ a:hover {
 /* —— 站点框架 —— */
 
 .site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
   max-width: var(--max-width);
   margin: 0 auto;
   padding: 2.5rem var(--gutter) 1.5rem;
@@ -64,6 +69,22 @@ a:hover {
 
 .site-title:hover {
   color: var(--accent);
+}
+
+.site-nav {
+  display: flex;
+  gap: 1.1rem;
+  font-size: 0.9375rem;
+}
+
+.site-nav a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  color: var(--accent);
+  text-decoration: underline;
 }
 
 main {
@@ -95,10 +116,45 @@ main {
 }
 
 .home-intro {
-  margin: 0 0 3rem;
+  margin: 0 0 2.5rem;
   color: var(--text-muted);
   max-width: 34rem;
 }
+
+.home-links {
+  margin: 2rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+
+/* —— 页面标题 —— */
+
+.page-title {
+  margin: 0 0 0.5rem;
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.page-intro {
+  margin: 0 0 2rem;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.year-group {
+  margin-bottom: 2.25rem;
+}
+
+.year-title {
+  margin: 0 0 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+/* —— 文章列表 —— */
 
 .post-list {
   margin: 0;
@@ -107,17 +163,26 @@ main {
 }
 
 .post-item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  gap: 0.2rem 1rem;
   padding: 0.9rem 0;
   border-bottom: 1px solid var(--rule);
 }
 
 .post-item:first-child {
   border-top: 1px solid var(--rule);
+}
+
+.post-date {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  padding-top: 0.15rem;
+}
+
+.post-main {
+  min-width: 0;
 }
 
 .post-link {
@@ -130,10 +195,81 @@ main {
   text-decoration: underline;
 }
 
-.post-date {
+.post-meta {
+  margin: 0.2rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.post-meta a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.post-meta a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* —— 分类 / 标签总览 —— */
+
+.term-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.term-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.term-item:first-child {
+  border-top: 1px solid var(--rule);
+}
+
+.term-name {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.term-name:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.term-count {
   color: var(--text-muted);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* —— 标签内联列表 —— */
+
+.tag-list {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-list li {
+  display: inline;
+}
+
+.tag-list li + li::before {
+  content: " / ";
+  color: var(--text-muted);
+}
+
+.post-meta .tag-list::before {
+  content: " · ";
+  color: var(--text-muted);
 }
 
 /* —— 文章 —— */
@@ -143,7 +279,7 @@ main {
 }
 
 .article-header h1 {
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.6rem;
   font-size: 1.875rem;
   line-height: 1.35;
   letter-spacing: 0.01em;
@@ -154,6 +290,22 @@ main {
   color: var(--text-muted);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
+}
+
+.article-updated {
+  margin-left: 0.35rem;
+}
+
+.article-category {
+  margin: 0.4rem 0 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.article-tags {
+  margin: 0.3rem 0 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
 }
 
 .article-body h1 {
@@ -249,6 +401,14 @@ main {
   text-align: left;
 }
 
+/* —— 404 —— */
+
+.not-found {
+  padding: 3rem 0 2rem;
+}
+
+/* —— 小屏 —— */
+
 @media (max-width: 30rem) {
   body {
     font-size: 1rem;
@@ -263,8 +423,17 @@ main {
     font-size: 1.75rem;
   }
 
+  .page-title {
+    font-size: 1.5rem;
+  }
+
   .article-header h1 {
     font-size: 1.5625rem;
+  }
+
+  .post-item {
+    grid-template-columns: 3.25rem 1fr;
+    gap: 0.2rem 0.75rem;
   }
 
   .article-body pre {

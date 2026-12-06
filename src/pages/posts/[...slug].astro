@@ -1,0 +1,33 @@
+---
+import { render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getPublishedPosts, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  // 草稿在 getPublishedPosts 里就被过滤掉了，因此不会生成 HTML。
+  const posts = await getPublishedPosts();
+
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<ArticleLayout
+  title={post.data.title}
+  description={post.data.description}
+  published={post.data.published}
+  updated={post.data.updated}
+  category={post.data.category}
+  tags={post.data.tags}
+>
+  <Content />
+</ArticleLayout>

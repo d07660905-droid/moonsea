@@ -1,17 +1,17 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import { categoryUrl, formatChineseDate, isoDate, tagUrl } from '../lib/posts';
 
 interface Props {
   title: string;
   description: string;
   published: Date;
+  updated?: Date;
+  category?: string;
+  tags?: string[];
 }
 
-const { title, description, published } = Astro.props;
-
-const isoDate = published.toISOString().slice(0, 10);
-const [year, month, day] = isoDate.split('-');
-const publishedText = `${year} 年 ${Number(month)} 月 ${Number(day)} 日`;
+const { title, description, published, updated, category, tags = [] } = Astro.props;
 ---
 
 <BaseLayout title={`${title} · 日落海`} description={description}>
@@ -19,8 +19,30 @@ const publishedText = `${year} 年 ${Number(month)} 月 ${Number(day)} 日`;
     <header class="article-header">
       <h1>{title}</h1>
       <p class="article-meta">
-        <time datetime={isoDate}>{publishedText}</time>
+        <time datetime={isoDate(published)}>{formatChineseDate(published)}</time>
+        {updated && <span class="article-updated">· 修改于 {formatChineseDate(updated)}</span>}
       </p>
+      {
+        category && (
+          <p class="article-category">
+            分类：<a href={categoryUrl(category)}>{category}</a>
+          </p>
+        )
+      }
+      {
+        tags.length > 0 && (
+          <div class="article-tags">
+            <span>标签：</span>
+            <ul class="tag-list">
+              {tags.map((tag) => (
+                <li>
+                  <a href={tagUrl(tag)}>{tag}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
     </header>
     <div class="article-body">
       <slot />

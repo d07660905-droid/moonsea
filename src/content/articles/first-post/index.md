@@ -2,6 +2,10 @@
 title: "第一篇文章"
 description: "这是日落海博客的第一篇测试文章，用来验证 Markdown 到 HTML 的完整链路。"
 published: 2026-12-06
+category: "思考"
+tags:
+  - 随笔
+  - 写作
 draft: false
 ---
 

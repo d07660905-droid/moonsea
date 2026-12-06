@@ -1,0 +1,4 @@
+# 第一轮的旧文章地址 /articles/{slug}/ 迁移到 /posts/{slug}/
+# Cloudflare Pages 会按这里的规则返回真正的 301，旧链接不会失效。
+/articles /posts/ 301
+/articles/* /posts/:splat 301

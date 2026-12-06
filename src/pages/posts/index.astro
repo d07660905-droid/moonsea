@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  categoryUrl,
+  formatMonthDay,
+  getPublishedPosts,
+  groupByYear,
+  isoDate,
+  postUrl,
+  tagUrl,
+} from '../../lib/posts';
+
+const posts = await getPublishedPosts();
+const years = groupByYear(posts);
+---
+
+<BaseLayout title="文章 · 日落海" description="日落海的全部公开文章，按发布时间倒序排列。">
+  <section class="listing">
+    <h1 class="page-title">文章</h1>
+    <p class="page-intro">共 {posts.length} 篇公开文章。草稿不会出现在这里。</p>
+
+    {
+      years.map(({ year, posts: items }) => (
+        <section class="year-group">
+          <h2 class="year-title">{year}</h2>
+          <ul class="post-list">
+            {items.map((post) => (
+              <li class="post-item">
+                <time class="post-date" datetime={isoDate(post.data.published)}>
+                  {formatMonthDay(post.data.published)}
+                </time>
+                <div class="post-main">
+                  <a class="post-link" href={postUrl(post.id)}>{post.data.title}</a>
+                  <div class="post-meta">
+                    {post.data.category && <a href={categoryUrl(post.data.category)}>{post.data.category}</a>}
+                    {post.data.tags.length > 0 && (
+                      <ul class="tag-list">
+                        {post.data.tags.map((tag) => (
+                          <li>
+                            <a href={tagUrl(tag)}>{tag}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </section>
+</BaseLayout>

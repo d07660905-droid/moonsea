@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { categoryUrl, collectCategories, getPublishedPosts } from '../../lib/posts';
+
+const posts = await getPublishedPosts();
+const categories = collectCategories(posts);
+---
+
+<BaseLayout title="分类 · 日落海" description="按分类浏览日落海的文章。">
+  <section class="listing">
+    <h1 class="page-title">分类</h1>
+    <p class="page-intro">共 {categories.length} 个分类，只统计公开文章。</p>
+
+    <ul class="term-list">
+      {
+        categories.map(({ name, count }) => (
+          <li class="term-item">
+            <a class="term-name" href={categoryUrl(name)}>
+              {name}
+            </a>
+            <span class="term-count">{count} 篇</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="home-links"><a href="/posts/">全部文章</a> · <a href="/tags/">标签</a></p>
+  </section>
+</BaseLayout>
