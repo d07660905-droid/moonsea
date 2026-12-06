@@ -124,6 +124,45 @@ draft: false
 4. 提交并推送到 `main`。
 5. 等 Cloudflare Pages 自动构建。
 
+## 图片
+
+图片放在文章自己的目录里：
+
+```text
+src/content/articles/my-post/
+├── index.md
+└── images/
+    ├── landscape.jpg
+    └── cat.png
+```
+
+正文里用普通的 Markdown 语法引用，不需要额外组件：
+
+```markdown
+![风景照片](images/landscape.jpg)
+
+[查看原图](images/landscape.jpg)
+```
+
+构建时会：
+
+- 把图片优化成 WebP，文件名带内容哈希（不同文章的同名图片不会互相覆盖）。
+- 自动补上 `width` / `height` / `loading="lazy"` / `decoding="async"`，保留 `alt`。
+- 把「查看原图」这类链接改写成构建后的地址，并把原图复制进产物。
+- 支持中文、空格文件名；链接里可以用 `%20` 或 `<测试 图片.png>` 这种写法。
+
+图片链接指向不存在的文件时，构建会直接失败并指出是哪篇文章。
+
+## 支持的 Markdown 语法
+
+标题（一到六级）、段落、粗体、斜体、删除线、行内代码、围栏代码块（保留语言标记，Astro 自带高亮）、有序/无序/嵌套列表、引用、分割线、表格、任务列表、图片、链接。
+
+标题会自动生成锚点 ID，中文标题可用，重复标题会自动加 `-1`、`-2` 后缀，可以直接写 `[跳到某节](#标题)`。
+
+## 关于原始 HTML
+
+文章正文里的原始 HTML（`<script>`、`<iframe>`、`<img onerror=...>` 等）会在构建时被丢弃，只有 Markdown 生成的结构会保留。这样文章内容不会注入脚本。需要特殊排版时请用 Markdown 语法。
+
 ## 草稿
 
 `draft: true` 的文章：
