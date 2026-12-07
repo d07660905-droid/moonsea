@@ -1,0 +1,19 @@
+---
+import { encodeAnchor, type TocEntry } from '../lib/posts';
+
+interface Props {
+  items: TocEntry[];
+}
+
+const { items } = Astro.props;
+---
+
+<ol class="toc-list">
+  {
+    items.map((item) => (
+      <li class:list={['toc-item', `toc-item--h${item.depth}`]}>
+        <a href={`#${encodeAnchor(item.slug)}`}>{item.text}</a>
+      </li>
+    ))
+  }
+</ol>

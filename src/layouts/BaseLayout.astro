@@ -4,9 +4,15 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description?: string;
+  /** 文章页需要给右侧目录留空间，用它切换到宽版容器 */
+  wide?: boolean;
 }
 
-const { title, description = '日落海，一个用 Markdown 写的静态个人博客。' } = Astro.props;
+const {
+  title,
+  description = '日落海，一个用 Markdown 写的静态个人博客。',
+  wide = false,
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -18,7 +24,7 @@ const { title, description = '日落海，一个用 Markdown 写的静态个人�
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
-  <body>
+  <body class:list={[wide && 'page-wide']}>
     <header class="site-header">
       <a class="site-title" href="/">日落海</a>
       <nav class="site-nav">

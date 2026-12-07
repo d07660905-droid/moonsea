@@ -152,3 +152,61 @@ export function postsInCategory(posts: Post[], category: string): Post[] {
 export function postsWithTag(posts: Post[], tag: string): Post[] {
   return posts.filter((post) => post.data.tags.includes(tag));
 }
+
+/* ———— 目录 ———— */
+
+export interface TocEntry {
+  depth: 2 | 3;
+  slug: string;
+  text: string;
+}
+
+/** 锚点里的中文等字符需要编码，和 Markdown 生成的链接保持一致。 */
+export function encodeAnchor(slug: string): string {
+  return encodeURIComponent(slug);
+}
+
+/**
+ * 只取正文里的二级、三级标题。锚点 ID 由 Markdown 渲染器生成，
+ * 这里直接复用，不另建一套规则。
+ */
+export function buildToc(headings: { depth: number; slug: string; text: string }[]): TocEntry[] {
+  return headings
+    .filter((heading) => heading.depth === 2 || heading.depth === 3)
+    .map((heading) => ({
+      depth: heading.depth as 2 | 3,
+      slug: heading.slug,
+      text: heading.text,
+    }));
+}
+
+/* ———— 相关文章 ———— */
+
+/**
+ * 只用 Frontmatter 里已有的信息打分：
+ *   相同 Tag 每个 +2，分类相同 +1。
+ * 分数高的在前；同分按发布时间倒序，再按 slug 稳定排序。
+ */
+export function relatedPosts(posts: Post[], current: Post, limit = 4): Post[] {
+  const currentTags = new Set(current.data.tags);
+  const currentCategory = current.data.category;
+
+  return posts
+    .filter((post) => post.id !== current.id)
+    .map((post) => {
+      let score = 0;
+
+      for (const tag of post.data.tags) {
+        if (currentTags.has(tag)) score += 2;
+      }
+      if (currentCategory && post.data.category === currentCategory) {
+        score += 1;
+      }
+
+      return { post, score };
+    })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score || byPublishedDesc(a.post, b.post))
+    .slice(0, limit)
+    .map((item) => item.post);
+}

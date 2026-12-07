@@ -1,6 +1,15 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-import { categoryUrl, formatChineseDate, isoDate, tagUrl } from '../lib/posts';
+import ArticleToc from '../components/ArticleToc.astro';
+import {
+  categoryUrl,
+  formatChineseDate,
+  isoDate,
+  postUrl,
+  tagUrl,
+  type Post,
+  type TocEntry,
+} from '../lib/posts';
 
 interface Props {
   title: string;
@@ -9,43 +18,138 @@ interface Props {
   updated?: Date;
   category?: string;
   tags?: string[];
+  toc: TocEntry[];
+  newer: Post | null;
+  older: Post | null;
+  related: Post[];
 }
 
-const { title, description, published, updated, category, tags = [] } = Astro.props;
+const {
+  title,
+  description,
+  published,
+  updated,
+  category,
+  tags = [],
+  toc,
+  newer,
+  older,
+  related,
+} = Astro.props;
+
+// 至少两个条目才值得显示目录
+const showToc = toc.length >= 2;
+const showNav = Boolean(newer || older);
 ---
 
-<BaseLayout title={`${title} · 日落海`} description={description}>
+<BaseLayout wide title={`${title} · 日落海`} description={description}>
   <article class="article">
-    <header class="article-header">
-      <h1>{title}</h1>
-      <p class="article-meta">
-        <time datetime={isoDate(published)}>{formatChineseDate(published)}</time>
-        {updated && <span class="article-updated">· 修改于 {formatChineseDate(updated)}</span>}
-      </p>
-      {
-        category && (
-          <p class="article-category">
-            分类：<a href={categoryUrl(category)}>{category}</a>
+    <nav class="breadcrumb" aria-label="面包屑">
+      <ol>
+        <li><a href="/">首页</a></li>
+        <li><a href="/posts/">文章</a></li>
+        <li aria-current="page">{title}</li>
+      </ol>
+    </nav>
+
+    <div class:list={['article-layout', !showToc && 'article-layout--plain']}>
+      <div class="article-main">
+        <header class="article-header">
+          <h1>{title}</h1>
+          <p class="article-meta">
+            <time datetime={isoDate(published)}>{formatChineseDate(published)}</time>
+            {updated && <span class="article-updated">· 修改于 {formatChineseDate(updated)}</span>}
           </p>
-        )
-      }
+          {
+            category && (
+              <p class="article-category">
+                分类：<a href={categoryUrl(category)}>{category}</a>
+              </p>
+            )
+          }
+          {
+            tags.length > 0 && (
+              <div class="article-tags">
+                <span>标签：</span>
+                <ul class="tag-list">
+                  {tags.map((tag) => (
+                    <li>
+                      <a href={tagUrl(tag)}>{tag}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+        </header>
+
+        {
+          showToc && (
+            <details class="toc-mobile">
+              <summary>
+                <span>目录</span>
+                <span class="toc-mobile-hint" aria-hidden="true" />
+              </summary>
+              <div class="toc-mobile-body">
+                <ArticleToc items={toc} />
+              </div>
+            </details>
+          )
+        }
+
+        <div class="article-body">
+          <slot />
+        </div>
+
+        {
+          showNav && (
+            <nav class="post-nav" aria-label="文章导航">
+              {newer && (
+                <a class="post-nav-link post-nav-newer" href={postUrl(newer.id)}>
+                  <span class="post-nav-label">← 较新文章</span>
+                  <span class="post-nav-title">{newer.data.title}</span>
+                </a>
+              )}
+              {older && (
+                <a class="post-nav-link post-nav-older" href={postUrl(older.id)}>
+                  <span class="post-nav-label">较早文章 →</span>
+                  <span class="post-nav-title">{older.data.title}</span>
+                </a>
+              )}
+            </nav>
+          )
+        }
+
+        {
+          related.length > 0 && (
+            <section class="related" aria-labelledby="related-title">
+              <h2 class="related-title" id="related-title">
+                相关文章
+              </h2>
+              <ul class="related-list">
+                {related.map((item) => (
+                  <li>
+                    <a href={postUrl(item.id)}>{item.data.title}</a>
+                    <span class="related-meta">
+                      {isoDate(item.data.published)}
+                      {item.data.category ? ` · ${item.data.category}` : ''}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </div>
+
       {
-        tags.length > 0 && (
-          <div class="article-tags">
-            <span>标签：</span>
-            <ul class="tag-list">
-              {tags.map((tag) => (
-                <li>
-                  <a href={tagUrl(tag)}>{tag}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
+        showToc && (
+          <aside class="toc-sidebar" aria-label="文章目录">
+            <p class="toc-heading">目录</p>
+            <ArticleToc items={toc} />
+          </aside>
         )
       }
-    </header>
-    <div class="article-body">
-      <slot />
     </div>
   </article>
 </BaseLayout>

@@ -1,24 +1,38 @@
 ---
 import { render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
-import { getPublishedPosts, type Post } from '../../lib/posts';
+import {
+  buildToc,
+  getPublishedPosts,
+  relatedPosts,
+  type Post,
+} from '../../lib/posts';
 
 export async function getStaticPaths() {
   // 草稿在 getPublishedPosts 里就被过滤掉了，因此不会生成 HTML。
   const posts = await getPublishedPosts();
 
-  return posts.map((post) => ({
+  return posts.map((post, index) => ({
     params: { slug: post.id },
-    props: { post },
+    props: {
+      post,
+      // 列表是发布时间倒序：前一项更新，后一项更早
+      newer: posts[index - 1] ?? null,
+      older: posts[index + 1] ?? null,
+      related: relatedPosts(posts, post),
+    },
   }));
 }
 
 interface Props {
   post: Post;
+  newer: Post | null;
+  older: Post | null;
+  related: Post[];
 }
 
-const { post } = Astro.props;
-const { Content } = await render(post);
+const { post, newer, older, related } = Astro.props;
+const { Content, headings } = await render(post);
 ---
 
 <ArticleLayout
@@ -28,6 +42,10 @@ const { Content } = await render(post);
   updated={post.data.updated}
   category={post.data.category}
   tags={post.data.tags}
+  toc={buildToc(headings)}
+  newer={newer}
+  older={older}
+  related={related}
 >
   <Content />
 </ArticleLayout>
