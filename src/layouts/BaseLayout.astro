@@ -13,6 +13,9 @@ const {
   description = '日落海 — a static personal blog written in Markdown.',
   wide = false,
 } = Astro.props;
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(href);
 ---
 
 <!doctype html>
@@ -28,9 +31,11 @@ const {
     <header class="site-header">
       <a class="site-title" href="/">日落海</a>
       <nav class="site-nav">
-        <a href="/posts/">Posts</a>
-        <a href="/categories/">Categories</a>
-        <a href="/tags/">Tags</a>
+        <a href="/posts/" aria-current={isActive('/posts/') ? 'page' : undefined}>Posts</a>
+        <a href="/categories/" aria-current={isActive('/categories/') ? 'page' : undefined}>
+          Categories
+        </a>
+        <a href="/tags/" aria-current={isActive('/tags/') ? 'page' : undefined}>Tags</a>
       </nav>
     </header>
     <main>
