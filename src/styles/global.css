@@ -543,12 +543,13 @@ main {
     bottom: 0;
     right: calc(100% + var(--toc-gap));
     width: var(--toc-width);
+    padding-inline: 1rem;
   }
 
   .toc-inner {
     position: sticky;
-    top: 2rem;
-    max-height: calc(100vh - 4rem);
+    top: 1.5rem;
+    max-height: calc(100vh - 3rem);
     overflow-y: auto;
   }
 }
@@ -556,7 +557,9 @@ main {
 /* —— 目录 —— */
 
 .toc-heading {
-  margin: 0 0 0.6rem;
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--rule);
   color: var(--text-muted);
   font-size: 0.75rem;
   font-weight: 600;
@@ -565,7 +568,7 @@ main {
 
 .toc-list {
   margin: 0;
-  padding: 0;
+  padding: 0 0 0 1.4rem;
   list-style: none;
 }
 
