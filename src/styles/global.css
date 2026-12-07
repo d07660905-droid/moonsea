@@ -544,6 +544,8 @@ main {
     right: calc(100% + var(--toc-gap));
     width: var(--toc-width);
     padding-inline: 1rem;
+    /* 未滚动时与文章标题同高；滚动后靠 .toc-inner 的 sticky 吸附到 24px */
+    padding-top: 3.3rem;
   }
 
   .toc-inner {
