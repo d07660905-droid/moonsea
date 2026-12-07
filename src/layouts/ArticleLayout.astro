@@ -3,7 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import ArticleToc from '../components/ArticleToc.astro';
 import {
   categoryUrl,
-  formatChineseDate,
+  formatEnglishDate,
   isoDate,
   postUrl,
   tagUrl,
@@ -44,10 +44,10 @@ const showNav = Boolean(newer || older);
 
 <BaseLayout wide title={`${title} · 日落海`} description={description}>
   <article class="article">
-    <nav class="breadcrumb" aria-label="面包屑">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
       <ol>
-        <li><a href="/">首页</a></li>
-        <li><a href="/posts/">文章</a></li>
+        <li><a href="/">Home</a></li>
+        <li><a href="/posts/">Posts</a></li>
         <li aria-current="page">{title}</li>
       </ol>
     </nav>
@@ -57,20 +57,20 @@ const showNav = Boolean(newer || older);
         <header class="article-header">
           <h1>{title}</h1>
           <p class="article-meta">
-            <time datetime={isoDate(published)}>{formatChineseDate(published)}</time>
-            {updated && <span class="article-updated">· 修改于 {formatChineseDate(updated)}</span>}
+            <time datetime={isoDate(published)}>{formatEnglishDate(published)}</time>
+            {updated && <span class="article-updated">· Updated {formatEnglishDate(updated)}</span>}
           </p>
           {
             category && (
               <p class="article-category">
-                分类：<a href={categoryUrl(category)}>{category}</a>
+                Category: <a href={categoryUrl(category)}>{category}</a>
               </p>
             )
           }
           {
             tags.length > 0 && (
               <div class="article-tags">
-                <span>标签：</span>
+                <span>Tags:</span>
                 <ul class="tag-list">
                   {tags.map((tag) => (
                     <li>
@@ -83,36 +83,22 @@ const showNav = Boolean(newer || older);
           }
         </header>
 
-        {
-          showToc && (
-            <details class="toc-mobile">
-              <summary>
-                <span>目录</span>
-                <span class="toc-mobile-hint" aria-hidden="true" />
-              </summary>
-              <div class="toc-mobile-body">
-                <ArticleToc items={toc} />
-              </div>
-            </details>
-          )
-        }
-
         <div class="article-body">
           <slot />
         </div>
 
         {
           showNav && (
-            <nav class="post-nav" aria-label="文章导航">
+            <nav class="post-nav" aria-label="Post navigation">
               {newer && (
                 <a class="post-nav-link post-nav-newer" href={postUrl(newer.id)}>
-                  <span class="post-nav-label">← 较新文章</span>
+                  <span class="post-nav-label">← Prev</span>
                   <span class="post-nav-title">{newer.data.title}</span>
                 </a>
               )}
               {older && (
                 <a class="post-nav-link post-nav-older" href={postUrl(older.id)}>
-                  <span class="post-nav-label">较早文章 →</span>
+                  <span class="post-nav-label">Next →</span>
                   <span class="post-nav-title">{older.data.title}</span>
                 </a>
               )}
@@ -124,7 +110,7 @@ const showNav = Boolean(newer || older);
           related.length > 0 && (
             <section class="related" aria-labelledby="related-title">
               <h2 class="related-title" id="related-title">
-                相关文章
+                Related
               </h2>
               <ul class="related-list">
                 {related.map((item) => (
@@ -144,8 +130,8 @@ const showNav = Boolean(newer || older);
 
       {
         showToc && (
-          <aside class="toc-sidebar" aria-label="文章目录">
-            <p class="toc-heading">目录</p>
+          <aside class="toc-sidebar" aria-label="Contents">
+            <p class="toc-heading">Contents</p>
             <ArticleToc items={toc} />
           </aside>
         )

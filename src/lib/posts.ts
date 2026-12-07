@@ -45,10 +45,25 @@ export function formatMonthDay(date: Date): string {
   return isoDate(date).slice(5);
 }
 
-/** 2026 年 12 月 6 日 */
-export function formatChineseDate(date: Date): string {
-  const [year, month, day] = isoDate(date).split('-');
-  return `${year} 年 ${Number(month)} 月 ${Number(day)} 日`;
+const ENGLISH_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/** 界面用英文日期：Dec 6, 2026 */
+export function formatEnglishDate(date: Date): string {
+  const [year, month, day] = isoDate(date).split('-').map(Number);
+  return `${ENGLISH_MONTHS[month - 1]} ${day}, ${year}`;
 }
 
 /** 按发布时间取年份，统一用 UTC，避免构建机器时区影响分组。 */

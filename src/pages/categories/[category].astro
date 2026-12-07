@@ -28,10 +28,17 @@ interface Props {
 const { category, posts } = Astro.props;
 ---
 
-<BaseLayout title={`分类：${category} · 日落海`} description={`日落海「${category}」分类下的公开文章。`}>
+<BaseLayout
+  title={`Category: ${category} · 日落海`}
+  description={`Published posts in the ${category} category.`}
+>
   <section class="listing">
     <h1 class="page-title">{category}</h1>
-    <p class="page-intro">{posts.length} 篇公开文章 · <a href="/categories/">全部分类</a></p>
+    <p class="page-intro">
+      {`${posts.length} ${posts.length === 1 ? 'post' : 'posts'} · `}<a href="/categories/"
+        >All categories</a
+      >
+    </p>
 
     <ul class="post-list">
       {

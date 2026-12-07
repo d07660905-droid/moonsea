@@ -6,10 +6,10 @@ const posts = await getPublishedPosts();
 const categories = collectCategories(posts);
 ---
 
-<BaseLayout title="分类 · 日落海" description="按分类浏览日落海的文章。">
+<BaseLayout title="Categories · 日落海" description="Browse posts by category.">
   <section class="listing">
-    <h1 class="page-title">分类</h1>
-    <p class="page-intro">共 {categories.length} 个分类，只统计公开文章。</p>
+    <h1 class="page-title">Categories</h1>
+    <p class="page-intro">{categories.length} {categories.length === 1 ? 'category' : 'categories'}, counted from published posts only.</p>
 
     <ul class="term-list">
       {
@@ -18,12 +18,12 @@ const categories = collectCategories(posts);
             <a class="term-name" href={categoryUrl(name)}>
               {name}
             </a>
-            <span class="term-count">{count} 篇</span>
+            <span class="term-count">{count} {count === 1 ? 'post' : 'posts'}</span>
           </li>
         ))
       }
     </ul>
 
-    <p class="home-links"><a href="/posts/">全部文章</a> · <a href="/tags/">标签</a></p>
+    <p class="home-links"><a href="/posts/">All Posts</a> · <a href="/tags/">Tags</a></p>
   </section>
 </BaseLayout>

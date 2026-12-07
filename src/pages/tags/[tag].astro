@@ -28,10 +28,14 @@ interface Props {
 const { tag, posts } = Astro.props;
 ---
 
-<BaseLayout title={`标签：${tag} · 日落海`} description={`日落海中带有「${tag}」标签的公开文章。`}>
+<BaseLayout title={`Tag: ${tag} · 日落海`} description={`Published posts tagged ${tag}.`}>
   <section class="listing">
     <h1 class="page-title">{tag}</h1>
-    <p class="page-intro">{posts.length} 篇公开文章 · <a href="/tags/">全部标签</a></p>
+    <p class="page-intro">
+      {`${posts.length} ${posts.length === 1 ? 'post' : 'posts'} · `}<a href="/tags/"
+        >All tags</a
+      >
+    </p>
 
     <ul class="post-list">
       {

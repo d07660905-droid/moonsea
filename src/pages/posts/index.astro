@@ -14,10 +14,10 @@ const posts = await getPublishedPosts();
 const years = groupByYear(posts);
 ---
 
-<BaseLayout title="文章 · 日落海" description="日落海的全部公开文章，按发布时间倒序排列。">
+<BaseLayout title="Posts · 日落海" description="All published posts, newest first.">
   <section class="listing">
-    <h1 class="page-title">文章</h1>
-    <p class="page-intro">共 {posts.length} 篇公开文章。草稿不会出现在这里。</p>
+    <h1 class="page-title">Posts</h1>
+    <p class="page-intro">{posts.length} {posts.length === 1 ? 'published post' : 'published posts'}. Drafts are not listed here.</p>
 
     {
       years.map(({ year, posts: items }) => (

@@ -10,10 +10,11 @@ const recent = posts.slice(0, 5);
   <section class="home">
     <h1 class="home-title">日落海</h1>
     <p class="home-intro">
-      这里放一些慢慢写下来的东西。文章都是普通的 Markdown 文件，提交之后由 Astro 构建成静态页面，不需要数据库，也不需要加载任何接口。
+      A quiet place for notes and longer pieces. Every post is a plain Markdown file — committed to
+      the repository, built by Astro, served as static HTML.
     </p>
 
-    <h2 class="year-title">最近文章</h2>
+    <h2 class="year-title">Recent Posts</h2>
     <ul class="post-list">
       {
         recent.map((post) => (
@@ -42,7 +43,8 @@ const recent = posts.slice(0, 5);
     </ul>
 
     <p class="home-links">
-      <a href="/posts/">全部文章（{posts.length}）</a> · <a href="/categories/">分类</a> · <a href="/tags/">标签</a>
+      <a href="/posts/">All Posts ({posts.length})</a> · <a href="/categories/">Categories</a> ·
+      <a href="/tags/">Tags</a>
     </p>
   </section>
 </BaseLayout>
