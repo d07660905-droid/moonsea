@@ -44,95 +44,95 @@ const showNav = Boolean(newer || older);
 
 <BaseLayout wide title={`${title} · 日落海`} description={description}>
   <article class="article">
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-      <ol>
-        <li><a href="/">Home</a></li>
-        <li><a href="/posts/">Posts</a></li>
-        <li aria-current="page">{title}</li>
-      </ol>
-    </nav>
+    <div class="article-frame">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li><a href="/posts/">Posts</a></li>
+          <li aria-current="page">{title}</li>
+        </ol>
+      </nav>
 
-    <div class:list={['article-layout', !showToc && 'article-layout--plain']}>
-      <div class="article-main">
-        <header class="article-header">
-          <h1>{title}</h1>
-          <p class="article-meta">
-            <time datetime={isoDate(published)}>{formatEnglishDate(published)}</time>
-            {updated && <span class="article-updated">· Updated {formatEnglishDate(updated)}</span>}
-          </p>
-          {
-            category && (
-              <p class="article-category">
-                Category: <a href={categoryUrl(category)}>{category}</a>
-              </p>
-            )
-          }
-          {
-            tags.length > 0 && (
-              <div class="article-tags">
-                <span>Tags:</span>
-                <ul class="tag-list">
-                  {tags.map((tag) => (
-                    <li>
-                      <a href={tagUrl(tag)}>{tag}</a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )
-          }
-        </header>
-
-        <div class="article-body">
-          <slot />
-        </div>
-
+      <header class="article-header">
+        <h1>{title}</h1>
+        <p class="article-meta">
+          <time datetime={isoDate(published)}>{formatEnglishDate(published)}</time>
+          {updated && <span class="article-updated">· Updated {formatEnglishDate(updated)}</span>}
+        </p>
         {
-          showNav && (
-            <nav class="post-nav" aria-label="Post navigation">
-              {newer && (
-                <a class="post-nav-link post-nav-newer" href={postUrl(newer.id)}>
-                  <span class="post-nav-label">← Prev</span>
-                  <span class="post-nav-title">{newer.data.title}</span>
-                </a>
-              )}
-              {older && (
-                <a class="post-nav-link post-nav-older" href={postUrl(older.id)}>
-                  <span class="post-nav-label">Next →</span>
-                  <span class="post-nav-title">{older.data.title}</span>
-                </a>
-              )}
-            </nav>
+          category && (
+            <p class="article-category">
+              Category: <a href={categoryUrl(category)}>{category}</a>
+            </p>
           )
         }
-
         {
-          related.length > 0 && (
-            <section class="related" aria-labelledby="related-title">
-              <h2 class="related-title" id="related-title">
-                Related
-              </h2>
-              <ul class="related-list">
-                {related.map((item) => (
+          tags.length > 0 && (
+            <div class="article-tags">
+              <span>Tags:</span>
+              <ul class="tag-list">
+                {tags.map((tag) => (
                   <li>
-                    <a href={postUrl(item.id)}>{item.data.title}</a>
-                    <span class="related-meta">
-                      {isoDate(item.data.published)}
-                      {item.data.category ? ` · ${item.data.category}` : ''}
-                    </span>
+                    <a href={tagUrl(tag)}>{tag}</a>
                   </li>
                 ))}
               </ul>
-            </section>
+            </div>
           )
         }
+      </header>
+
+      <div class="article-body">
+        <slot />
       </div>
+
+      {
+        showNav && (
+          <nav class="post-nav" aria-label="Post navigation">
+            {newer && (
+              <a class="post-nav-link post-nav-newer" href={postUrl(newer.id)}>
+                <span class="post-nav-label">← Prev</span>
+                <span class="post-nav-title">{newer.data.title}</span>
+              </a>
+            )}
+            {older && (
+              <a class="post-nav-link post-nav-older" href={postUrl(older.id)}>
+                <span class="post-nav-label">Next →</span>
+                <span class="post-nav-title">{older.data.title}</span>
+              </a>
+            )}
+          </nav>
+        )
+      }
+
+      {
+        related.length > 0 && (
+          <section class="related" aria-labelledby="related-title">
+            <h2 class="related-title" id="related-title">
+              Related
+            </h2>
+            <ul class="related-list">
+              {related.map((item) => (
+                <li>
+                  <a href={postUrl(item.id)}>{item.data.title}</a>
+                  <span class="related-meta">
+                    {isoDate(item.data.published)}
+                    {item.data.category ? ` · ${item.data.category}` : ''}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
 
       {
         showToc && (
           <aside class="toc-sidebar" aria-label="Contents">
-            <p class="toc-heading">Contents</p>
-            <ArticleToc items={toc} />
+            <div class="toc-inner">
+              <p class="toc-heading">Contents</p>
+              <ArticleToc items={toc} />
+            </div>
           </aside>
         )
       }
