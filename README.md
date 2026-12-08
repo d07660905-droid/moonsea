@@ -32,7 +32,7 @@
 
 - 文章 = `src/content/articles/<目录名>/index.md`，目录名就是 URL。
 - 推送 `main` → Cloudflare Pages 自动构建 `dist/` → 上线，约 1–2 分钟。
-- 站点全部是构建期生成的静态 HTML，文章页 0 个 `<script>`。
+- 站点全部是构建期生成的静态 HTML；仅主题切换用了两段内联脚本，没有其他运行时依赖。
 - 改文章内容永远不会碰代码；改代码时不要动依赖（见[已知的坑](#已知的坑)）。
 
 ---
@@ -74,7 +74,7 @@ user.name           = d07660905-droid
 | 框架 | Astro 7.4.14 | `output: 'static'`，无 SSR 适配器 |
 | Markdown | Sätteri（Astro 7 默认处理器） | 插件通过 `@astrojs/markdown-satteri` 注入 |
 | 样式 | 原生 CSS（`src/styles/global.css`） | 无框架、无预处理器 |
-| 交互 | 无 | 全站 0 个 `<script>` |
+| 交互 | 原生 JS（仅主题切换） | 每页 2 段内联脚本，无框架、无外部请求 |
 | 内容 | Astro Content Collections | `glob` 加载器 |
 | 部署 | Cloudflare Pages（Git 集成） | 免费计划 |
 
@@ -95,6 +95,7 @@ user.name           = d07660905-droid
 │   ├── content.config.ts             # Frontmatter schema 与校验
 │   ├── lib/
 │   │   ├── posts.ts                  # 数据层：排序、分类、标签、目录、相关文章
+│   │   └── themes.ts                 # 八套配色的 id、标签、色块颜色
 │   │   └── article-markdown.mjs      # 构建期插件：HTML 过滤、图片链接改写、原图复制
 │   ├── components/
 │   │   └── ArticleToc.astro          # 目录列表
@@ -261,6 +262,32 @@ npm run img -- my-post --max=1200 --quality=75
 - 品牌 24px / 字重 600；导航链接 16px / 字重 500，带 4px 8px 内边距，链接间距 20px（文字间 36px）。
 - 当前栏目的链接用强调色（`aria-current="page"`）。
 - 页脚：`日落海 · A blog written in Markdown`，42rem 居中。
+
+### 配色与日夜切换
+
+八套配色，由顶栏右上角按钮切换：
+
+| 模式 | 配色 | 背景 | 文字 | 菜单顺序 |
+|---|---|---|---|---|
+| 日间 | 白6（默认） | `#efece6` | `#444444` | 1 |
+| 日间 | 白5 | `#f7f7f7` | `#222222` | 2 |
+| 日间 | 白4 | `#edf1ed` | `#374151` | 3 |
+| 日间 | 白3 | `#fffef8` | `#89c2ff` | 4 |
+| 日间 | 白1 | `#f5f5f5` | `#f8b5d0` | 5 |
+| 夜间 | 夜2（默认） | `#201f1e` | `#e8e4dd` | 1 |
+| 夜间 | 夜3 | `#242424` | `#eeeeee` | 2 |
+| 夜间 | 夜1 | `#1a1a1a` | `#e5e5e5` | 3 |
+
+- 每套配色在 `global.css` 里有一个 `[data-theme="…"]` 块，定义 `--bg`、`--text`、`--text-muted`、`--accent`、`--rule`、`--code-bg` 六个变量。
+- 除背景和正文色外，其余四个由这两色按固定比例混合得到（次要文字 42%、分隔线 86%、代码底 94%，朝背景方向；`--accent` 与正文同色）。
+- `:root` 默认值就是白6，脚本不可用时页面仍是白6日间模式。
+- 切换按钮：日间显示月亮，夜间显示太阳（图标表示可以切换到的那一边）。
+- 点击逻辑是两步：**菜单收起时点一次 = 只展开当前模式的菜单**，不切模式、不改颜色；**菜单已展开时再点 = 才真正切换模式**，图标随之变化，菜单继续展开为新模式的列表。
+- 选中某个色块后菜单自动收起；点空白处、点导航、按 Escape 也只收起菜单，不切模式。
+- 两种模式各自记住上次选择：日间选白3、切到夜间再切回来，仍是白3（没选过则用默认的白6／夜2）。
+- 状态存在 `localStorage` 的 `moonsea:theme` 键里：`{ theme, day, night }`。
+- `src/layouts/BaseLayout.astro` 的 `<head>` 里有一段内联脚本，在首屏渲染前恢复主题，避免刷新时闪一下默认色。这是全站唯一的 JS 之一，删掉会导致刷新闪白。
+- 色块颜色在 `src/lib/themes.ts` 里与 `global.css` 的 `--text` 重复定义了一次，改配色时两处要一起改。
 
 ### 文章页布局
 
@@ -453,3 +480,4 @@ npm run build
 - 站内多数文章仍是测试内容，需要替换成真实文章。
 
 不在范围（明确不做）：RSS、Sitemap、深色模式、搜索、评论、图片灯箱、后台管理、数据库。
+

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { ALL_SCHEMES, DEFAULT_DAY, DEFAULT_NIGHT } from '../lib/themes';
 
 interface Props {
   title: string;
@@ -19,13 +20,28 @@ const isActive = (href: string) => path === href || path.startsWith(href);
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-mode="day" data-theme={DEFAULT_DAY}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- 首屏前恢复主题，避免刷新时闪一下默认配色 -->
+    <script is:inline>
+      (function () {
+        try {
+          var raw = localStorage.getItem('moonsea:theme');
+          var saved = raw ? JSON.parse(raw) : null;
+          var theme = (saved && saved.theme) || 'white6';
+          var root = document.documentElement;
+          root.setAttribute('data-theme', theme);
+          root.setAttribute('data-mode', theme.indexOf('night') === 0 ? 'night' : 'day');
+        } catch (error) {
+          /* localStorage 不可用时保持默认主题 */
+        }
+      })();
+    </script>
   </head>
   <body class:list={[wide && 'page-wide']}>
     <header class="site-header">
@@ -36,6 +52,43 @@ const isActive = (href: string) => path === href || path.startsWith(href);
           Categories
         </a>
         <a href="/tags/" aria-current={isActive('/tags/') ? 'page' : undefined}>Tags</a>
+
+        <div class="theme-switch" id="theme-switch">
+          <button
+            type="button"
+            class="theme-toggle"
+            id="theme-toggle"
+            aria-label="切换到夜间模式"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >
+            <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z"></path>
+            </svg>
+            <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"></path>
+            </svg>
+          </button>
+
+          <div class="theme-menu" id="theme-menu" role="menu" aria-label="配色" hidden>
+            {
+              ALL_SCHEMES.map((scheme) => (
+                <button
+                  type="button"
+                  class="swatch"
+                  role="menuitem"
+                  data-scheme={scheme.id}
+                  data-scheme-mode={scheme.mode}
+                  title={scheme.label}
+                  aria-label={scheme.label}
+                >
+                  <span style={`background:${scheme.swatch}`} />
+                </button>
+              ))
+            }
+          </div>
+        </div>
       </nav>
     </header>
     <main>
@@ -44,5 +97,117 @@ const isActive = (href: string) => path === href || path.startsWith(href);
     <footer class="site-footer">
       <p>日落海 · A blog written in Markdown</p>
     </footer>
+
+    <script is:inline define:vars={{ DEFAULT_DAY, DEFAULT_NIGHT }}>
+      (function () {
+        var STORAGE_KEY = 'moonsea:theme';
+        var root = document.documentElement;
+        var toggle = document.getElementById('theme-toggle');
+        var menu = document.getElementById('theme-menu');
+        var switchWrap = document.getElementById('theme-switch');
+
+        if (!toggle || !menu || !switchWrap) return;
+
+        function readState() {
+          var fallback = { theme: DEFAULT_DAY, day: DEFAULT_DAY, night: DEFAULT_NIGHT };
+          try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return fallback;
+            var saved = JSON.parse(raw);
+            return {
+              theme: saved.theme || fallback.theme,
+              day: saved.day || fallback.day,
+              night: saved.night || fallback.night,
+            };
+          } catch (error) {
+            return fallback;
+          }
+        }
+
+        var state = readState();
+
+        function isNight(theme) {
+          return theme.indexOf('night') === 0;
+        }
+
+        function save() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (error) {
+            /* 无痕模式等场景下忽略即可 */
+          }
+        }
+
+        function syncUI() {
+          var night = isNight(state.theme);
+          root.setAttribute('data-theme', state.theme);
+          root.setAttribute('data-mode', night ? 'night' : 'day');
+          toggle.setAttribute('aria-label', night ? '切换到日间模式' : '切换到夜间模式');
+
+          menu.querySelectorAll('.swatch').forEach(function (item) {
+            if (item.getAttribute('data-scheme') === state.theme) {
+              item.setAttribute('aria-current', 'true');
+            } else {
+              item.removeAttribute('aria-current');
+            }
+          });
+        }
+
+        function openMenu() {
+          menu.hidden = false;
+          toggle.setAttribute('aria-expanded', 'true');
+        }
+
+        function closeMenu() {
+          menu.hidden = true;
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+
+        function isOpen() {
+          return !menu.hidden;
+        }
+
+        function applyScheme(id) {
+          state.theme = id;
+          if (isNight(id)) state.night = id;
+          else state.day = id;
+          save();
+          syncUI();
+        }
+
+        toggle.addEventListener('click', function (event) {
+          event.stopPropagation();
+
+          // 第一次点击：只展开当前模式的颜色菜单，不切模式、不改颜色
+          if (!isOpen()) {
+            openMenu();
+            return;
+          }
+
+          // 菜单已展开时再点：真正切换模式，并保持菜单展开
+          applyScheme(isNight(state.theme) ? state.day : state.night);
+          openMenu();
+        });
+
+        menu.addEventListener('click', function (event) {
+          var item = event.target.closest('.swatch');
+          if (!item) return;
+          event.stopPropagation();
+          applyScheme(item.getAttribute('data-scheme'));
+          closeMenu();
+        });
+
+        document.addEventListener('click', function (event) {
+          if (!isOpen()) return;
+          if (!switchWrap.contains(event.target)) closeMenu();
+        });
+
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape' && isOpen()) closeMenu();
+        });
+
+        syncUI();
+      })();
+    </script>
   </body>
 </html>

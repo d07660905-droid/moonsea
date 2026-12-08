@@ -27,6 +27,4 @@ Thumbs.db
 
 # 本地临时缓存
 .npm-cache/
-
-# 本地临时工具（颜色实验室），不入库、不部署
-public/__color-lab/
+.tmp/
