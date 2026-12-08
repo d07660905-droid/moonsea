@@ -1,0 +1,18 @@
+{
+  "Moonsea 文章头": {
+    "scope": "markdown",
+    "prefix": "post",
+    "body": [
+      "---",
+      "title: \"${1:文章标题}\"",
+      "date: ${CURRENT_YEAR}-${CURRENT_MONTH}-${CURRENT_DATE}",
+      "categories: [${2:思考}]",
+      "tags: [${3:随笔}]",
+      "draft: false",
+      "---",
+      "",
+      "$0"
+    ],
+    "description": "插入日落海文章的 Frontmatter"
+  }
+}

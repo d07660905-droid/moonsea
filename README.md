@@ -116,13 +116,25 @@ draft: false
 
 第一轮的 `/articles/{slug}/` 通过 `public/_redirects` 做 301 跳到 `/posts/{slug}/`。
 
-## 新增一篇文章
+## 写一篇新文章（VS Code）
 
-1. 新建目录 `src/content/articles/<英文短名>/`，目录名就是 URL。
-2. 在里面写 `index.md`，按上面的 Frontmatter 规范填元数据。
-3. 正文直接写 Markdown。
-4. 提交并推送到 `main`。
-5. 等 Cloudflare Pages 自动构建。
+日常只有三步：
+
+1. **新建**：`Ctrl+Shift+P` → `Tasks: Run Task` → **新建文章**，输入目录名（英文小写、短横线，如 `my-first-post`）。
+   或者在终端执行：`npm run new -- my-first-post`
+2. **写**：打开 `src/content/articles/my-first-post/index.md`，改标题、分类、标签，写正文。
+   新建的空 `.md` 里输入 `post` 再按 Tab，会自动补一段 Frontmatter。
+3. **发布**：左侧「源代码管理」（`Ctrl+Shift+G`）→ 填提交信息 → 提交 → 同步更改。
+
+推送后 1–2 分钟自动上线，地址是 `/posts/<目录名>/`。
+
+想先在本地看效果：终端执行 `npm run dev`，打开 http://localhost:4321 ，改文件会实时刷新。
+
+不装工具也行，手动建目录和文件，效果完全一样：
+
+```
+src/content/articles/<目录名>/index.md
+```
 
 ## 图片
 

@@ -21,6 +21,8 @@ pnpm-debug.log*
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+!.vscode/tasks.json
+!.vscode/*.code-snippets
 .idea/
 
 # 本地临时缓存

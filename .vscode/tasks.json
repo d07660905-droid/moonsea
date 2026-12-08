@@ -1,0 +1,23 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "新建文章",
+      "type": "shell",
+      "command": "node scripts/new-post.mjs ${input:slug}",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "slug",
+      "type": "promptString",
+      "description": "文章目录名（英文小写、数字、短横线，例如 my-first-post）"
+    }
+  ]
+}
