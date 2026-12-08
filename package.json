@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "new": "node scripts/new-post.mjs",
+    "img": "node scripts/compress-images.mjs",
     "astro": "astro"
   },
   "dependencies": {

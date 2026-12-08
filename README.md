@@ -163,6 +163,17 @@ src/content/articles/my-post/
 - 把「查看原图」这类链接改写成构建后的地址，并把原图复制进产物。
 - 支持中文、空格文件名；链接里可以用 `%20` 或 `<测试 图片.png>` 这种写法。
 
+**注意**：构建只转格式，不缩小尺寸。手机原图（比如 2730×4096、2MB）会原样进构建流程，最好先压缩：
+
+```powershell
+npm run img -- my-post          # 压缩该文章的图片：长边最多 1600px，JPEG 质量 82
+npm run img -- my-post --dry    # 只看会压多少，不改文件
+npm run img -- --all            # 处理全部文章
+npm run img -- my-post --max=1200 --quality=75
+```
+
+压缩会直接覆盖原文件；想还原某张图用 `git checkout -- <文件路径>`。
+
 图片链接指向不存在的文件时，构建会直接失败并指出是哪篇文章。
 
 ## 支持的 Markdown 语法
