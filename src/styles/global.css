@@ -20,11 +20,11 @@
   --rule: #d7d4cf;
   --code-bg: #e5e2dc;
 
-  --max-width: 42rem;
+  --max-width: 56rem;
   --article-width: 54rem;
   --toc-width: 16rem;
   --toc-gap: 1rem;
-  --gutter: 1.25rem;
+  --gutter: 1rem;
 
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
     sans-serif;
@@ -317,15 +317,16 @@ main {
 
 .home-title {
   margin: 0 0 0.75rem;
-  font-size: 2rem;
-  font-weight: 600;
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.1;
   letter-spacing: 0.02em;
 }
 
 .home-intro {
   margin: 0 0 2.5rem;
   color: var(--text-muted);
-  max-width: 34rem;
+  line-height: 1.5;
 }
 
 .home-links {
@@ -338,7 +339,7 @@ main {
 
 .page-title {
   margin: 0 0 0.5rem;
-  font-size: 1.75rem;
+  font-size: 1.875rem;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
@@ -354,11 +355,12 @@ main {
 }
 
 .year-title {
-  margin: 0 0 0.5rem;
-  color: var(--text-muted);
-  font-size: 0.8125rem;
+  margin: 0 0 0.75rem;
+  color: var(--text);
+  font-size: 1.5rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  line-height: 1.33;
+  letter-spacing: 0.025em;
 }
 
 /* —— 文章列表 —— */
@@ -394,6 +396,8 @@ main {
 
 .post-link {
   color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 500;
   text-decoration: none;
 }
 
@@ -923,7 +927,7 @@ main {
   }
 
   .home-title {
-    font-size: 1.75rem;
+    font-size: 2rem;
   }
 
   .page-title {
@@ -961,4 +965,5 @@ main {
     font-size: 0.8125rem;
   }
 }
+
 

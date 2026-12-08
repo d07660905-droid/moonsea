@@ -261,7 +261,7 @@ npm run img -- my-post --max=1200 --quality=75
 - 高度 82px，左右留白 32px（小屏收窄）。
 - 品牌 24px / 字重 600；导航链接 16px / 字重 500，带 4px 8px 内边距，链接间距 20px（文字间 36px）。
 - 当前栏目的链接用强调色（`aria-current="page"`）。
-- 页脚：`日落海 · A blog written in Markdown`，42rem 居中。
+- 页脚：`日落海 · A blog written in Markdown`，896px 容器居中。
 
 ### 配色与日夜切换
 
@@ -315,7 +315,7 @@ npm run img -- my-post --max=1200 --quality=75
 | 目录显示断点 | `min-width: 90rem`（1440px）；更窄时整个目录不渲染 |
 | 目录起始高度 | 与文章标题（H1）同高（`padding-top: 3.3rem`） |
 | 目录滚动吸附 | `top: 24px`，`.toc-inner` 内部可滚动，`max-height: calc(100vh - 3rem)` |
-| 普通页面容器 | `42rem` 居中；文章页不限制，正文自己居中 |
+| 普通页面容器 | `56rem`（896px）+ 16px 内边距 = 864px 内容；文章页不限制，正文自己居中 |
 | 滚动条 | `scrollbar-gutter: stable` |
 
 目录只收 **H2 和 H3**，且**至少 2 条**才显示。正文的 `#`（H1）不进目录——页面标题已经是 H1 了。
@@ -480,4 +480,5 @@ npm run build
 - 站内多数文章仍是测试内容，需要替换成真实文章。
 
 不在范围（明确不做）：RSS、Sitemap、深色模式、搜索、评论、图片灯箱、后台管理、数据库。
+
 
