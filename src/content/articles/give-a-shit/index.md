@@ -1,7 +1,7 @@
 ---
 title: "测试一下"
 date: 2026-12-08
-tag: [测试,生活,破绷]
+tags: [测试,生活,破绷]
 categories: [生活]
 draft: false
 ---
@@ -23,7 +23,7 @@ draft: false
 
 我要怎么放链接呢，首先，图片的链接
 
-![一张风景照片](images\HXafBMebwAEax-5.jpg)
+![一张风景照片](images/HXafBMebwAEax-5.jpg)
 
 似乎有点难搞呢，先得创建文件夹然后放照片，复制路径，打出相对路径，麻烦。
 
